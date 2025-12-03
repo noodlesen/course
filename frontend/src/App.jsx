@@ -78,10 +78,44 @@ export default function App() {
   return <div>Unknown slide type</div>;
 }
 
-// Компонент для квиза
-function QuizSlide({ slide, onComplete, saveProgress, progress }) {
-  const [index, setIndex] = useState(progress.quizIndex || 0);
-  const [answers, setAnswers] = useState(progress.answers || []);
+// // Компонент для квиза
+// function QuizSlide({ slide, onComplete, saveProgress, progress }) {
+//   const [index, setIndex] = useState(progress.quizIndex || 0);
+//   const [answers, setAnswers] = useState(progress.answers || []);
+
+//   const question = slide.questions[index];
+
+//   function selectAnswer(i) {
+//     const newAnswers = [...answers, i];
+//     setAnswers(newAnswers);
+
+//     const newProgress = { ...progress, quizIndex: index + 1, answers: newAnswers };
+//     saveProgress(newProgress);
+
+//     if (index + 1 < slide.questions.length) {
+//       setIndex(index + 1);
+//     } else {
+//       onComplete(); // закончился квиз
+//     }
+//   }
+
+//   return (
+//     <div>
+//       <h2>React here</h2>
+//       <p>{question.q}</p>
+//       {question.a.map((ans, i) => (
+//         <button key={i} onClick={() => selectAnswer(i)}>
+//           {ans}
+//         </button>
+//       ))}
+//     </div>
+//   );
+// }
+
+
+function QuizSlide({ slide, onComplete, saveProgress }) {
+  const [index, setIndex] = useState(0);
+  const [answers, setAnswers] = useState([]);
 
   const question = slide.questions[index];
 
@@ -89,19 +123,17 @@ function QuizSlide({ slide, onComplete, saveProgress, progress }) {
     const newAnswers = [...answers, i];
     setAnswers(newAnswers);
 
-    const newProgress = { ...progress, quizIndex: index + 1, answers: newAnswers };
-    saveProgress(newProgress);
-
     if (index + 1 < slide.questions.length) {
       setIndex(index + 1);
     } else {
-      onComplete(); // закончился квиз
+      // квиз завершён, сохраняем прогресс
+      saveProgress({ quizAnswers: newAnswers });
+      onComplete();
     }
   }
 
   return (
     <div>
-      <h2>React here</h2>
       <p>{question.q}</p>
       {question.a.map((ans, i) => (
         <button key={i} onClick={() => selectAnswer(i)}>
