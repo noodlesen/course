@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export default function Quiz({ questions, onFinish }) {
+export default function QuizSlide({ questions, onFinish }) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState([]);
 

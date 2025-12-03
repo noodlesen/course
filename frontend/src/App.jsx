@@ -1,6 +1,9 @@
 // src/App.jsx
 import { useState, useEffect } from "react";
 
+import InfoSlide from "./components/InfoSlide/InfoSlide";
+import QuizSlide from "./components/QuizSlide";
+
 export default function App() {
   const COURSE_ID = 1; // пример
   const [course, setCourse] = useState(null);
@@ -28,10 +31,14 @@ export default function App() {
           setCurrentSlide(lastSlide);
           setProgress(progressData.progress);
         } else {
-          setProgress(JSON.parse(localStorage.getItem(`progress_${COURSE_ID}`)) || {});
+          setProgress(
+            JSON.parse(localStorage.getItem(`progress_${COURSE_ID}`)) || {}
+          );
         }
       } else {
-        setProgress(JSON.parse(localStorage.getItem(`progress_${COURSE_ID}`)) || {});
+        setProgress(
+          JSON.parse(localStorage.getItem(`progress_${COURSE_ID}`)) || {}
+        );
       }
     }
     loadCourse();
@@ -62,84 +69,19 @@ export default function App() {
     setCurrentSlide(next);
   }
 
+
   if (slide.kind === "info") {
-    return (
-      <div>
-        <p>{slide.text}</p>
-        <button onClick={nextSlide}>Next</button>
-      </div>
-    );
+    return <InfoSlide text={slide.text} onNext={nextSlide} />;
   }
 
-  if (slide.kind === "quiz") {
-    return <QuizSlide slide={slide} onComplete={nextSlide} saveProgress={saveProgress} progress={progress} />;
-  }
-
-  return <div>Unknown slide type</div>;
+if (slide.kind === "quiz") {
+  return (
+    <QuizSlide
+      questions={slide.questions}
+      onFinish={nextSlide}  // onFinish вместо onComplete
+    />
+  );
 }
 
-// // Компонент для квиза
-// function QuizSlide({ slide, onComplete, saveProgress, progress }) {
-//   const [index, setIndex] = useState(progress.quizIndex || 0);
-//   const [answers, setAnswers] = useState(progress.answers || []);
 
-//   const question = slide.questions[index];
-
-//   function selectAnswer(i) {
-//     const newAnswers = [...answers, i];
-//     setAnswers(newAnswers);
-
-//     const newProgress = { ...progress, quizIndex: index + 1, answers: newAnswers };
-//     saveProgress(newProgress);
-
-//     if (index + 1 < slide.questions.length) {
-//       setIndex(index + 1);
-//     } else {
-//       onComplete(); // закончился квиз
-//     }
-//   }
-
-//   return (
-//     <div>
-//       <h2>React here</h2>
-//       <p>{question.q}</p>
-//       {question.a.map((ans, i) => (
-//         <button key={i} onClick={() => selectAnswer(i)}>
-//           {ans}
-//         </button>
-//       ))}
-//     </div>
-//   );
-// }
-
-
-function QuizSlide({ slide, onComplete, saveProgress }) {
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState([]);
-
-  const question = slide.questions[index];
-
-  function selectAnswer(i) {
-    const newAnswers = [...answers, i];
-    setAnswers(newAnswers);
-
-    if (index + 1 < slide.questions.length) {
-      setIndex(index + 1);
-    } else {
-      // квиз завершён, сохраняем прогресс
-      saveProgress({ quizAnswers: newAnswers });
-      onComplete();
-    }
-  }
-
-  return (
-    <div>
-      <p>{question.q}</p>
-      {question.a.map((ans, i) => (
-        <button key={i} onClick={() => selectAnswer(i)}>
-          {ans}
-        </button>
-      ))}
-    </div>
-  );
 }
